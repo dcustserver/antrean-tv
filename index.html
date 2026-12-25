@@ -151,7 +151,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0B2A5C; fon
 
   // ======================= PENGATURAN =======================
   // ID spreadsheet PRAKTIK_TV: bagian antara /d/ dan /edit pada alamat spreadsheet
-  var SHEET_ID = "1vXMmCJINTMZ9aFhTMgOH1cIfAmRLemiYcABiGUTgBxU";
+  var SHEET_ID = "ISI_ID_SPREADSHEET_DI_SINI";
   var JEDA_BACA = 8000;        // milidetik: seberapa sering data dibaca
   var BATAS_PUTUS = 60000;     // milidetik: tanpa data baru selama ini = "KONEKSI TERPUTUS"
   // =========================================================
@@ -377,6 +377,25 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0B2A5C; fon
   if (window.speechSynthesis) { window.speechSynthesis.onvoiceschanged = infoSuara; }
   infoSuara();
 
+  // Teks HURUF KAPITAL SEMUA sering dieja huruf per huruf oleh mesin suara.
+  // Jadi sebelum dibacakan, teks diubah menjadi huruf biasa (Kata Pertama Kapital).
+  // Kalau ada nama yang masih salah ucap, tambahkan di sini, contoh:
+  //   "BABAKANKAREO": "Babakan Kareo"
+  var PELAFALAN = {
+  };
+
+  function untukSuara(t) {
+    var s = String(t || "").replace(/\s+/g, " ").toLowerCase();
+    s = s.replace(/(^|[\s\-\.\/'(,])([a-z])/g, function (m, a, b) { return a + b.toUpperCase(); });
+    for (var k in PELAFALAN) {
+      if (PELAFALAN.hasOwnProperty(k)) {
+        var pola = new RegExp("\\b" + k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "gi");
+        s = s.replace(pola, PELAFALAN[k]);
+      }
+    }
+    return s;
+  }
+
   function sebut(teks, sisa, selesai) {
     var sy = window.speechSynthesis;
     if (!sy || !window.SpeechSynthesisUtterance) { selesai(); return; }
@@ -416,7 +435,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0B2A5C; fon
     if (s.id && s.id !== lastId) {
       lastId = s.id;
       kedipSampai = new Date().getTime() + 10000;
-      if (suaraAktif && s.teks) { antri.push(s.teks); putar(); }
+      if (suaraAktif && s.teks) { antri.push(untukSuara(s.teks)); putar(); }
     }
   }
 
@@ -425,6 +444,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0B2A5C; fon
     suaraAktif = true;
     $("lapis").style.display = "none";
     sebut("Sistem panggilan antrean aktif", 1, function () {});
+    var tes = /[?&]tes=([^&]*)/.exec(qs);
+    if (tes) {
+      try { antri.push(untukSuara(decodeURIComponent(tes[1].replace(/\+/g, " ")))); putar(); } catch (e) {}
+    }
     tick();
   }
   $("btn-suara").onclick = aktifkanSuara;
