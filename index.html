@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Antrean Pasien</title>
+<style>
+:root { --u: 10px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0B2A5C; font-family: 'Poppins', 'Segoe UI', Arial, sans-serif; }
+
+#stage { position: absolute; left: 50%; top: 0; margin-left: calc(var(--u) * -50);
+  width: calc(var(--u) * 100); height: calc(var(--u) * 56.25); padding: calc(var(--u) * 1);
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #DCE8F7 url('https://i.imgur.com/xhnWK73.jpeg') center / cover no-repeat; }
+
+#atas { flex: none; height: calc(var(--u) * 7.5); display: flex; align-items: center;
+  background: #A9CCF0; border-radius: calc(var(--u) * 1); padding: 0 calc(var(--u) * 1); }
+#logo-kiri { flex: none; }
+#logo-kiri img { height: calc(var(--u) * 5.8); margin-right: calc(var(--u) * 0.8); vertical-align: middle; }
+#judul { flex: 1; text-align: center; color: #1B2A8C; line-height: 1.05; }
+#judul .kecil { font-size: calc(var(--u) * 1.15); font-weight: 600; }
+#judul .besar { font-size: calc(var(--u) * 3.4); font-weight: 800; }
+#jam-kotak { flex: none; background: #fff; border: calc(var(--u) * 0.2) solid #1B6BB5;
+  border-radius: calc(var(--u) * 1.2); padding: calc(var(--u) * 0.2) calc(var(--u) * 1.2); text-align: center; }
+#jam { font-size: calc(var(--u) * 3.3); font-weight: 800; color: #0A0A2A; line-height: 1.1; white-space: nowrap; }
+#tgl { font-size: calc(var(--u) * 0.95); font-weight: 600; color: #0A0A2A; white-space: nowrap; }
+
+#tengah { flex: 1; min-height: 0; margin: calc(var(--u) * 1) 0; display: flex; }
+.kartu { background: #fff; border: calc(var(--u) * 0.25) solid #1B6BB5; border-radius: calc(var(--u) * 1.6);
+  overflow: hidden; display: flex; flex-direction: column; }
+#kiri { width: calc(var(--u) * 38); }
+#tengah-no { width: calc(var(--u) * 30); margin-left: calc(var(--u) * 1); align-items: center; text-align: center; }
+#kanan { width: calc(var(--u) * 28); margin-left: calc(var(--u) * 1); }
+
+.judul-biru, .judul-oranye, .judul-abu { flex: none; width: 100%; height: calc(var(--u) * 3.2);
+  line-height: calc(var(--u) * 3.2); text-align: center; font-weight: 800; font-size: calc(var(--u) * 1.7); color: #fff; }
+.judul-biru { background: linear-gradient(180deg, #E6F0FB, #C7DBF3); color: #1B2A8C; }
+.judul-oranye { background: linear-gradient(180deg, #FF7A3D, #E8431E); }
+.judul-abu { background: linear-gradient(180deg, #4F8FD6, #2A63B0); }
+
+.tabel-kepala, .baris { display: flex; align-items: center; padding: 0 calc(var(--u) * 0.8); }
+.tabel-kepala { flex: none; height: calc(var(--u) * 2.3); font-weight: 800; font-size: calc(var(--u) * 1.25);
+  color: #1B2A8C; border-bottom: calc(var(--u) * 0.12) solid #1B6BB5; }
+#baris { flex: 1; min-height: 0; }
+.baris { height: calc(var(--u) * 3.1); font-weight: 600; font-size: calc(var(--u) * 1.45); color: #0A0A2A;
+  border-bottom: calc(var(--u) * 0.08) solid #D5DBE6; }
+.baris.genap { background: #F2F6FC; }
+.c-no { width: calc(var(--u) * 4.6); flex: none; font-weight: 800; }
+.c-nama { width: calc(var(--u) * 19); flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: calc(var(--u) * 0.5); }
+.c-alamat { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+#nomor { font-size: calc(var(--u) * 14); font-weight: 800; color: #1B2A8C; line-height: 1.05;
+  margin-top: calc(var(--u) * 1); letter-spacing: calc(var(--u) * -0.2); }
+#nama { font-size: calc(var(--u) * 2.4); font-weight: 800; color: #1B2A8C; line-height: 1.15;
+  padding: 0 calc(var(--u) * 1); max-height: calc(var(--u) * 5.6); overflow: hidden; }
+#desa { font-size: calc(var(--u) * 2.1); font-weight: 600; color: #44506A; margin-top: calc(var(--u) * 0.6); }
+@keyframes kedip { 0%, 100% { color: #1B2A8C; } 50% { color: #E8431E; } }
+#nomor.kedip { animation: kedip 1s infinite; }
+
+#info { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
+  padding: calc(var(--u) * 1); font-size: calc(var(--u) * 2.9); font-weight: 800; color: #1B2A8C;
+  line-height: 1.12; text-transform: uppercase; overflow: hidden; }
+#pesan { flex: none; margin: calc(var(--u) * 1); background: linear-gradient(180deg, #3FA0F0, #1B4FB5); color: #fff;
+  border-radius: calc(var(--u) * 1); padding: calc(var(--u) * 0.8); text-align: center; font-weight: 700;
+  font-size: calc(var(--u) * 1.45); line-height: 1.2; }
+
+#bawah { flex: none; height: calc(var(--u) * 7); display: flex; align-items: center; justify-content: space-around;
+  background: linear-gradient(180deg, #2B8FE0, #0B3C9C); border-radius: calc(var(--u) * 2); color: #fff;
+  padding: 0 calc(var(--u) * 1.5); }
+#jadwal-judul { font-weight: 800; font-size: calc(var(--u) * 1.9); line-height: 1.05; }
+#jadwal-hari { text-align: center; }
+#hari { font-weight: 800; font-size: calc(var(--u) * 2.9); line-height: 1; }
+#libur { font-weight: 800; font-size: calc(var(--u) * 1.05); color: #FF4B3A; }
+#jadwal-pagi, #jadwal-sore { font-weight: 800; font-size: calc(var(--u) * 2.5); white-space: nowrap; }
+
+#status { position: absolute; right: calc(var(--u) * 1.5); bottom: calc(var(--u) * 0.15);
+  font-size: calc(var(--u) * 0.85); color: rgba(255, 255, 255, 0.9); font-weight: 600; }
+#status.putus { color: #FF6B5A; }
+
+#lapis { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(5, 20, 50, 0.9);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 10; }
+#btn-suara { font-family: inherit; font-weight: 800; font-size: calc(var(--u) * 2.6);
+  padding: calc(var(--u) * 1.6) calc(var(--u) * 3.2); border: calc(var(--u) * 0.3) solid #fff;
+  border-radius: calc(var(--u) * 1.6); background: #1B6BB5; color: #fff; cursor: pointer; }
+#btn-suara:focus { outline: calc(var(--u) * 0.4) solid #FFD500; }
+#info-suara { margin-top: calc(var(--u) * 2); color: #fff; font-weight: 600; font-size: calc(var(--u) * 1.5);
+  text-align: center; padding: 0 calc(var(--u) * 4); }
+</style>
+</head>
+<body>
+<noscript>Aktifkan JavaScript pada browser untuk menampilkan antrean.</noscript>
+
+<div id="stage">
+  <div id="atas">
+    <div id="logo-kiri">
+      <img src="https://i.imgur.com/20w7flN.png" alt="">
+      <img src="https://i.imgur.com/MrJEJQK.png" alt="">
+    </div>
+    <div id="judul">
+      <div class="kecil">Praktik Dokter Mandiri</div>
+      <div class="besar">dr. H. DEDE SUPARJO, M.M.R.s</div>
+    </div>
+    <div id="jam-kotak">
+      <div id="jam">00 : 00 :00</div>
+      <div id="tgl"></div>
+    </div>
+  </div>
+
+  <div id="tengah">
+    <div id="kiri" class="kartu">
+      <div class="judul-biru">ANTREAN PASIEN</div>
+      <div class="tabel-kepala">
+        <span class="c-no">NO</span><span class="c-nama">NAMA LENGKAP</span><span class="c-alamat">ALAMAT</span>
+      </div>
+      <div id="baris"></div>
+    </div>
+
+    <div id="tengah-no" class="kartu">
+      <div class="judul-oranye">NOMOR ANTREAN</div>
+      <div id="nomor">---</div>
+      <div id="nama"></div>
+      <div id="desa"></div>
+    </div>
+
+    <div id="kanan" class="kartu">
+      <div class="judul-abu">INFORMASI PELAYANAN</div>
+      <div id="info"></div>
+      <div id="pesan"></div>
+    </div>
+  </div>
+
+  <div id="bawah">
+    <div id="jadwal-judul">JADWAL<br>PRAKTIK</div>
+    <div id="jadwal-hari"><div id="hari"></div><div id="libur"></div></div>
+    <div id="jadwal-pagi"></div>
+    <div id="jadwal-sore"></div>
+  </div>
+
+  <div id="status"></div>
+
+  <div id="lapis">
+    <button id="btn-suara" type="button">AKTIFKAN SUARA (TEKAN OK)</button>
+    <div id="info-suara"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ======================= PENGATURAN =======================
+  // ID spreadsheet PRAKTIK_TV: bagian antara /d/ dan /edit pada alamat spreadsheet
+  var SHEET_ID = "ISI_ID_SPREADSHEET_DI_SINI";
+  var JEDA_BACA = 8000;        // milidetik: seberapa sering data dibaca
+  var BATAS_PUTUS = 60000;     // milidetik: tanpa data baru selama ini = "KONEKSI TERPUTUS"
+  // =========================================================
+
+  var HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  var BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus",
+               "September", "Oktober", "November", "Desember"];
+
+  var qs = window.location.search || "";
+  var modeContoh = /[?&]demo=1/.test(qs) || SHEET_ID.indexOf("ISI_ID") === 0;
+  var suaraDiizinkan = !/[?&]suara=0/.test(qs);   // ?suara=0 = hanya tampilan, tanpa suara
+
+  var DEMO = {
+    daftar: [
+      { no: "001", nama: "BUDI SANTOSO", desa: "LAME" },
+      { no: "002", nama: "SITI AMINAH", desa: "PANJALIN LOR" },
+      { no: "003", nama: "AGUS SALIM", desa: "MIRAT" },
+      { no: "004", nama: "RINA REMAJA", desa: "SINDANGHAJI" },
+      { no: "005", nama: "DEDI KECIL", desa: "TARIKOLOT" },
+      { no: "006", nama: "NINA MARLINA", desa: "SINGAWADA" },
+      { no: "007", nama: "USMAN", desa: "TANJUNGSARI" },
+      { no: "008", nama: "SARI ROHMAH", desa: "BABAKANKAREO" },
+      { no: "009", nama: "MUHAMMAD RIZKY ABDURRAHMAN SAPUTRA", desa: "BANJARAN" },
+      { no: "010", nama: "ANDI HIDAYAT", desa: "LEUWIMUNDING" }
+    ],
+    sekarang: { no: "009", nama: "MUHAMMAD RIZKY ABDURRAHMAN SAPUTRA", desa: "BANJARAN", tanggal: "", id: "", teks: "" },
+    info: {
+      informasi: "PRAKTIK SORE LIBUR BUKA KEMBALI BESOK PAGI",
+      pesan: "SEMOGA ALLAH SWT SENANTIASA MEMBERIKAN KESEHATAN BAGI KITA SEMUA",
+      hari: "SENIN - SABTU", libur: "HARI LIBUR TUTUP", pagi: "06:00 - 07:00", sore: "16:00 - 20:00"
+    }
+  };
+
+  var data = null;
+  var okWaktu = 0;
+  var suaraAktif = false;
+  var lastId = null;
+  var antri = [];
+  var sedangBicara = false;
+  var kedipSampai = 0;
+  var sibuk = false;
+  var cbHitung = 0;
+
+  function $(id) { return document.getElementById(id); }
+  function dua(n) { return (n < 10 ? "0" : "") + n; }
+  function trim(s) { return String(s).replace(/^\s+|\s+$/g, ""); }
+
+  // ---------- ukuran layar 16:9 ----------
+  function ukuran() {
+    var w = window.innerWidth || document.documentElement.clientWidth;
+    var h = window.innerHeight || document.documentElement.clientHeight;
+    var u = Math.min(w, h * 16 / 9) / 100;
+    document.documentElement.style.setProperty("--u", u + "px");
+  }
+  window.addEventListener("resize", ukuran);
+  ukuran();
+
+  // ---------- waktu WIB (tanpa Intl, agar jalan di browser lama) ----------
+  function wib() {
+    var d = new Date();
+    var w = new Date(d.getTime() + d.getTimezoneOffset() * 60000 + 7 * 3600000);
+    return { y: w.getFullYear(), mo: w.getMonth(), d: w.getDate(), hari: w.getDay(),
+             h: w.getHours(), m: w.getMinutes(), s: w.getSeconds() };
+  }
+  function tanggalIso(w) { return w.y + "-" + dua(w.mo + 1) + "-" + dua(w.d); }
+
+  // ---------- membaca Google Sheets (gviz, tanpa CORS) ----------
+  function ambil(sheet, selesai) {
+    var nama = "__gv" + (++cbHitung);
+    var skrip = document.createElement("script");
+    var tuntas = false;
+    var timer;
+
+    function bersih() {
+      clearTimeout(timer);
+      try { delete window[nama]; } catch (e) { window[nama] = undefined; }
+      if (skrip.parentNode) { skrip.parentNode.removeChild(skrip); }
+    }
+    window[nama] = function (resp) {
+      if (tuntas) { return; }
+      tuntas = true; bersih();
+      if (!resp || resp.status === "error" || !resp.table) { selesai("galat", null); return; }
+      selesai(null, resp);
+    };
+    skrip.onerror = function () {
+      if (tuntas) { return; }
+      tuntas = true; bersih(); selesai("gagal", null);
+    };
+    timer = setTimeout(function () {
+      if (tuntas) { return; }
+      tuntas = true; bersih(); selesai("waktu habis", null);
+    }, 12000);
+
+    skrip.src = "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
+      "/gviz/tq?tqx=responseHandler:" + nama + "&headers=1&sheet=" + encodeURIComponent(sheet) +
+      "&_=" + new Date().getTime();
+    document.head.appendChild(skrip);
+  }
+
+  function barisDari(resp) {
+    var rows = (resp && resp.table && resp.table.rows) || [];
+    var hasil = [];
+    for (var i = 0; i < rows.length; i++) { hasil.push(rows[i].c || []); }
+    return hasil;
+  }
+
+  function teksSel(c) {
+    if (!c) { return ""; }
+    var v = (c.f !== undefined && c.f !== null && c.f !== "") ? c.f : c.v;
+    if (v === null || v === undefined) { return ""; }
+    return trim(v);
+  }
+
+  function pad3(s) {
+    s = trim(s);
+    if (s === "") { return ""; }
+    if (/^\d+$/.test(s)) { while (s.length < 3) { s = "0" + s; } }
+    return s;
+  }
+
+  function tglDari(c) {
+    if (!c) { return ""; }
+    var v = c.v;
+    var m;
+    if (typeof v === "string") {
+      m = /^Date\((\d+),(\d+),(\d+)/.exec(v);
+      if (m) { return m[1] + "-" + dua(parseInt(m[2], 10) + 1) + "-" + dua(parseInt(m[3], 10)); }
+      var t = trim(v);
+      if (/^\d{4}-\d{2}-\d{2}/.test(t)) { return t.substr(0, 10); }
+      m = /^(\d{2})[-\/](\d{2})[-\/](\d{4})$/.exec(t);
+      if (m) { return m[3] + "-" + m[2] + "-" + m[1]; }
+      return t;
+    }
+    if (typeof v === "number" && v > 1000000) {
+      var d = new Date(v);
+      return d.getUTCFullYear() + "-" + dua(d.getUTCMonth() + 1) + "-" + dua(d.getUTCDate());
+    }
+    return teksSel(c);
+  }
+
+  function susun(antreanResp, infoResp) {
+    // ANTREAN_TV: urutan | no_antrean | nama_lengkap | desa
+    var daftar = [];
+    var a = barisDari(antreanResp);
+    for (var i = 0; i < a.length; i++) {
+      var u = teksSel(a[i][0]);
+      if (u.toLowerCase() === "urutan") { continue; }
+      daftar.push({ u: parseInt(u, 10) || 0, no: pad3(teksSel(a[i][1])),
+                    nama: teksSel(a[i][2]), desa: teksSel(a[i][3]) });
+    }
+    daftar.sort(function (x, y) { return x.u - y.u; });
+    daftar = daftar.slice(0, 10);
+
+    // INFO_TV: kunci | nilai
+    var peta = {};
+    var b = barisDari(infoResp);
+    for (var j = 0; j < b.length; j++) {
+      var k = teksSel(b[j][0]);
+      if (k && k.toLowerCase() !== "kunci") { peta[k] = b[j][1]; }
+    }
+    function nilai(k) { return teksSel(peta[k]); }
+
+    data = {
+      daftar: daftar,
+      sekarang: {
+        no: pad3(nilai("nomor_sekarang")),
+        nama: nilai("nama_sekarang"),
+        desa: nilai("desa_sekarang"),
+        tanggal: tglDari(peta.tanggal_panggilan),
+        id: nilai("id_panggilan"),
+        teks: nilai("teks_suara")
+      },
+      info: {
+        informasi: nilai("informasi_pelayanan"),
+        pesan: nilai("pesan_bawah"),
+        hari: nilai("jadwal_hari"),
+        libur: nilai("jadwal_libur"),
+        pagi: nilai("jadwal_pagi"),
+        sore: nilai("jadwal_sore")
+      }
+    };
+    okWaktu = new Date().getTime();
+    render();
+  }
+
+  function segar() {
+    if (sibuk) { return; }
+    sibuk = true;
+    var sisa = 2;
+    var gagal = false;
+    var hasil = {};
+    function selesai() {
+      sisa--;
+      if (sisa > 0) { return; }
+      sibuk = false;
+      if (!gagal) { susun(hasil.a, hasil.i); } else { tick(); }
+    }
+    ambil("ANTREAN_TV", function (err, resp) { if (err) { gagal = true; } else { hasil.a = resp; } selesai(); });
+    ambil("INFO_TV", function (err, resp) { if (err) { gagal = true; } else { hasil.i = resp; } selesai(); });
+  }
+
+  // ---------- suara ----------
+  function suaraId() {
+    var vs = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+    for (var i = 0; i < vs.length; i++) {
+      var l = String(vs[i].lang || "").toLowerCase().replace("_", "-");
+      if (l === "id" || l === "id-id" || l === "in-id" || l.indexOf("id-") === 0) { return vs[i]; }
+    }
+    return null;
+  }
+
+  function infoSuara() {
+    var el = $("info-suara");
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      el.textContent = "Browser ini TIDAK mendukung suara. Gunakan browser lain.";
+      return;
+    }
+    var v = suaraId();
+    el.textContent = v
+      ? "Suara Indonesia ditemukan: " + v.name + " (" + v.lang + ")"
+      : "Suara Bahasa Indonesia TIDAK ditemukan. Pasang data suara Indonesia di pengaturan Text-to-speech TV.";
+  }
+  if (window.speechSynthesis) { window.speechSynthesis.onvoiceschanged = infoSuara; }
+  infoSuara();
+
+  function sebut(teks, sisa, selesai) {
+    var sy = window.speechSynthesis;
+    if (!sy || !window.SpeechSynthesisUtterance) { selesai(); return; }
+    var sudah = false;
+    function lanjut() {
+      if (sudah) { return; }
+      sudah = true;
+      if (sisa > 1) {
+        setTimeout(function () { sebut(teks, sisa - 1, selesai); }, 3000);
+      } else {
+        selesai();
+      }
+    }
+    var u = new SpeechSynthesisUtterance(teks);
+    u.lang = "id-ID";
+    var v = suaraId();
+    if (v) { u.voice = v; }
+    u.rate = 0.9;
+    u.volume = 1;
+    u.onend = lanjut;
+    u.onerror = lanjut;
+    setTimeout(lanjut, 20000);   // pengaman bila browser tidak memanggil onend
+    sy.speak(u);
+  }
+
+  function putar() {
+    if (sedangBicara || !antri.length) { return; }
+    sedangBicara = true;
+    var teks = antri.shift();
+    sebut(teks, 2, function () { sedangBicara = false; putar(); });
+  }
+
+  function cekPanggilan(d) {
+    if (!d || modeContoh) { return; }
+    var s = d.sekarang || {};
+    if (lastId === null) { lastId = s.id || ""; return; }   // panggilan lama tidak diulang
+    if (s.id && s.id !== lastId) {
+      lastId = s.id;
+      kedipSampai = new Date().getTime() + 10000;
+      if (suaraAktif && s.teks) { antri.push(s.teks); putar(); }
+    }
+  }
+
+  function aktifkanSuara() {
+    if (suaraAktif) { return; }
+    suaraAktif = true;
+    $("lapis").style.display = "none";
+    sebut("Sistem panggilan antrean aktif", 1, function () {});
+    tick();
+  }
+  $("btn-suara").onclick = aktifkanSuara;
+  document.addEventListener("keydown", function (e) {
+    var k = e.keyCode;
+    if (!suaraAktif && suaraDiizinkan && (k === 13 || k === 23 || k === 32 || k === 66)) {
+      aktifkanSuara();
+    }
+  });
+
+  if (!suaraDiizinkan) { $("lapis").style.display = "none"; }
+  setTimeout(function () { try { $("btn-suara").focus(); } catch (e) {} }, 300);
+
+  // ---------- tampilan ----------
+  function render() {
+    var d = modeContoh ? DEMO : data;
+    var daftar = (d && d.daftar) || [];
+    var s = (d && d.sekarang) || {};
+    var info = (d && d.info) || {};
+
+    var el = $("baris");
+    el.innerHTML = "";
+    for (var i = 0; i < 10; i++) {
+      var r = daftar[i] || { no: "", nama: "", desa: "" };
+      var row = document.createElement("div");
+      row.className = "baris" + (i % 2 ? " genap" : "");
+      row.innerHTML = '<span class="c-no"></span><span class="c-nama"></span><span class="c-alamat"></span>';
+      row.children[0].textContent = r.no;
+      row.children[1].textContent = r.nama;
+      row.children[2].textContent = r.desa;
+      el.appendChild(row);
+    }
+
+    var hariIni = tanggalIso(wib());
+    var tampil = s.no && (modeContoh || s.tanggal === hariIni);
+    $("nomor").textContent = tampil ? s.no : "---";
+    $("nama").textContent = tampil ? s.nama : "";
+    $("desa").textContent = tampil ? s.desa : "";
+
+    $("info").textContent = info.informasi || "";
+    $("pesan").textContent = info.pesan || "";
+    $("pesan").style.display = info.pesan ? "block" : "none";
+    $("hari").textContent = info.hari || "";
+    $("libur").textContent = info.libur || "";
+    $("jadwal-pagi").textContent = info.pagi ? "PAGI : " + info.pagi : "";
+    $("jadwal-sore").textContent = info.sore ? "SORE : " + info.sore : "";
+
+    cekPanggilan(d);
+    tick();
+  }
+
+  function tick() {
+    var w = wib();
+    $("jam").textContent = dua(w.h) + " : " + dua(w.m) + " :" + dua(w.s);
+    $("tgl").textContent = HARI[w.hari] + ", " + w.d + " " + BULAN[w.mo] + " " + w.y;
+
+    $("nomor").className = (new Date().getTime() < kedipSampai) ? "kedip" : "";
+
+    var st = $("status");
+    var t = !suaraDiizinkan ? "SUARA NONAKTIF" : (suaraAktif ? "SUARA AKTIF" : "SUARA MATI");
+    st.className = "";
+    if (modeContoh) { t += "  |  MODE CONTOH"; }
+    else if (!okWaktu || new Date().getTime() - okWaktu > BATAS_PUTUS) {
+      t += "  |  KONEKSI TERPUTUS"; st.className = "putus";
+    }
+    st.textContent = t;
+  }
+  setInterval(tick, 1000);
+
+  // ---------- mulai ----------
+  render();
+  if (!modeContoh) {
+    segar();
+    setInterval(segar, JEDA_BACA);
+  }
+})();
+</script>
+</body>
+</html>
