@@ -60,7 +60,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0B2A5C; fon
 
 #info { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center;
   padding: calc(var(--u) * 1); font-size: calc(var(--u) * 2.9); font-weight: 800; color: #1B2A8C;
-  line-height: 1.12; text-transform: uppercase; overflow: hidden; }
+  line-height: 1.12; text-transform: uppercase; overflow: hidden; white-space: pre-line; }
 #pesan { flex: none; margin: calc(var(--u) * 1); background: linear-gradient(180deg, #3FA0F0, #1B4FB5); color: #fff;
   border-radius: calc(var(--u) * 1); padding: calc(var(--u) * 0.8); text-align: center; font-weight: 700;
   font-size: calc(var(--u) * 1.45); line-height: 1.2; }
@@ -464,7 +464,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0B2A5C; fon
     $("nama").textContent = tampil ? s.nama : "";
     $("desa").textContent = tampil ? s.desa : "";
 
-    $("info").textContent = info.informasi || "";
+    var teksInfo = info.informasi || "";
+    $("info").textContent = teksInfo;
+    var ukuranInfo = teksInfo.length > 120 ? 1.9 : (teksInfo.length > 80 ? 2.3 : (teksInfo.length > 50 ? 2.6 : 2.9));
+    $("info").style.fontSize = "calc(var(--u) * " + ukuranInfo + ")";
     $("pesan").textContent = info.pesan || "";
     $("pesan").style.display = info.pesan ? "block" : "none";
     $("hari").textContent = info.hari || "";
